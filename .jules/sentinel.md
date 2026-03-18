@@ -1,0 +1,4 @@
+## 2026-03-18 - [Insecure SSL/TLS Certificate Validation]
+**Vulnerability:** Found multiple instances of `aiohttp.TCPConnector(verify_ssl=False)` in `glob/share_3rdparty.py` and `glob/manager_server.py`. This disabled SSL/TLS certificate validation, making all outbound requests highly susceptible to Man-in-the-Middle (MITM) attacks (CWE-295).
+**Learning:** The application has a global setting for bypassing SSL (`manager_util.bypass_ssl`), but these specific outbound requests were hardcoded to bypass SSL regardless of the global configuration.
+**Prevention:** Always validate SSL certificates for outbound requests by default. In this codebase, use `aiohttp.TCPConnector(verify_ssl=not manager_util.bypass_ssl)` to ensure certificates are validated securely while honoring the application's global setting for bypassing SSL when deliberately configured by the user.
