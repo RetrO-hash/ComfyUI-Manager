@@ -1,0 +1,4 @@
+## 2024-05-10 - Path Traversal Vulnerability in Model Download (Windows Bypass)
+**Vulnerability:** The model download API (`get_model_dir` in `glob/manager_server.py`) validated the `save_path` provided by users to prevent path traversal, but only checked for Unix-style root paths (`/`) and parent directory references (`..`).
+**Learning:** The `os.path.join` function on Windows resets the base path if the second argument is an absolute Windows path (e.g., `C:\Windows`) or uses backward slashes. This allowed attackers to bypass the check by providing Windows-style absolute paths (`\Windows` or `C:\Windows`) when the server runs on a Windows host.
+**Prevention:** Always validate path traversal using strict character denylists that include Windows-specific separators and drive letters. Specifically, block paths starting with `\` and paths containing `:` in environments that may run on Windows.
