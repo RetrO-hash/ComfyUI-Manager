@@ -1,0 +1,4 @@
+## 2024-05-24 - [Path Traversal Vectors on Windows via \ and :]
+**Vulnerability:** Path traversal vulnerability due to insufficient validation of user-provided paths. The application was checking for `..` and `/` but failing to account for Windows-specific directory separators `\` and drive letter syntax `:`. This could allow attackers to bypass directory restrictions on Windows environments by utilizing inputs like `..\..\` or `C:\path\to\target`.
+**Learning:** Standard Unix-style `/` checks are insufficient for securing file paths in multi-platform environments like Python's `os.path.join`. On Windows systems, backslashes `\` and drive letters `:` can also be used for directory traversal and must be explicitly handled.
+**Prevention:** Explicitly validate user-provided paths against `\`, `:`, and `..` when sanitizing file paths to prevent directory traversal attacks across all supported operating systems.
