@@ -340,7 +340,7 @@ def get_model_dir(data, show_log=False):
             return None
 
     if data['save_path'] != 'default':
-        if '..' in data['save_path'] or data['save_path'].startswith('/'):
+        if '..' in data['save_path'] or data['save_path'].startswith('/') or data['save_path'].startswith('\\') or ':' in data['save_path']:
             if show_log:
                 logging.info(f"[WARN] '{data['save_path']}' is not allowed path. So it will be saved into 'models/etc'.")
             base_model = os.path.join(models_base, "etc")
