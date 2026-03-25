@@ -1,0 +1,4 @@
+## 2024-05-24 - [Path Traversal in Model Download Path]
+**Vulnerability:** Path traversal vulnerability in `glob/manager_server.py` where `data['save_path']` was insufficiently validated, failing to account for Windows path delimiters `\\` and drive letters `:`, allowing writing to arbitrary absolute paths on Windows via `os.path.join`.
+**Learning:** Checking only for Unix root `/` and `..` is insufficient when using `os.path.join` across different platforms. On Windows, absolute paths can begin with drive letters (e.g. `C:\`) or use backslashes `\\`, which will bypass the simple Unix-centric check and override the base path in `os.path.join`.
+**Prevention:** Always validate against cross-platform path delimiters and drive letter syntax when verifying user-supplied paths that will be used in `os.path.join`, particularly in environments that run on multiple platforms (e.g., ComfyUI).
