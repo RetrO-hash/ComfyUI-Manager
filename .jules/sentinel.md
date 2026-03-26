@@ -1,0 +1,4 @@
+## 2024-05-24 - Windows Path Traversal Bypass in Path Validation
+**Vulnerability:** Path validation routines (`get_model_dir` and `get_safe_snapshot_path`) only checked for standard Unix-style path traversal vectors like `..` and `/`, ignoring Windows-specific vectors like `\` and `:`. This allowed bypassing path restriction on Windows environments.
+**Learning:** Unix-style path sanitization (`/`) is insufficient for cross-platform applications as Windows resolves backslashes (`\`) as separators and drive letters (`C:`) as absolute paths. Thus, `os.path.join` can easily be broken out of if inputs include these vectors on a Windows host.
+**Prevention:** Always validate all path traversal patterns across OS environments, explicitly blocking `\`, `:`, `/`, and `..` where restricted to sandbox directories or filenames, rather than relying on standard Unix checks.
