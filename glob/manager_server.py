@@ -1001,7 +1001,7 @@ def get_safe_snapshot_path(target):
     """
     Safely construct a snapshot file path, preventing path traversal attacks.
     """
-    if '/' in target or '\\' in target or '..' in target or '\x00' in target:
+    if '/' in target or '\\' in target or '..' in target or '\x00' in target or ':' in target:
         return None
     return os.path.join(core.manager_snapshot_path, f"{target}.json")
 

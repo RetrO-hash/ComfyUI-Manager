@@ -1,0 +1,4 @@
+## 2024-05-20 - Windows Path Traversal via Drive Letters
+**Vulnerability:** Path traversal vulnerability in snapshot operations allowed escaping `manager_snapshot_path` directory on Windows environments because the input validation did not account for drive letters (`:`). Attackers could read or delete arbitrary JSON files using `C:\path\to\target` as input to the `os.path.join` operation.
+**Learning:** Checking for `/`, `\`, and `..` is insufficient to prevent path traversal on Windows when using `os.path.join` because absolute paths like `C:\` will completely override the base path instead of being appended to it.
+**Prevention:** Always ensure that validation logic for paths includes checks for the colon `:` character to explicitly forbid Windows drive letter path traversal vectors when processing user-supplied file names or paths.
