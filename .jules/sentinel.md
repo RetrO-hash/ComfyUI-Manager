@@ -1,0 +1,4 @@
+## 2024-05-24 - Windows Path Traversal Bypass in os.path.join
+**Vulnerability:** User-controlled inputs in `save_path` were checked against `startswith('/')` or `startswith(os.path.sep)` before passing to `os.path.join`. On Windows, this allows absolute path bypass via drive letters (`C:\...`) or backslashes (`\...`), defeating directory restrictions.
+**Learning:** Checking for unix-style forward slashes (`/`) is insufficient to prevent absolute paths from being evaluated by `os.path.join` on Windows platforms. `os.path.join` considers any segment starting with `\`, `/`, or a drive letter (`C:`) as an absolute path, discarding all previous segments.
+**Prevention:** Always explicitly check for both forward slashes (`/`), backslashes (`\`), and colons (`:`) when validating user-supplied path segments to prevent `os.path.join` traversal bypasses on all platforms.
