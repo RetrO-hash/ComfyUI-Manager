@@ -1,0 +1,4 @@
+## 2024-05-30 - Windows Path Traversal via os.path.join
+**Vulnerability:** Insufficient path validation in `get_model_dir` allowed directory traversal on Windows machines. Specifically, checking for `os.path.sep` and `/` was insufficient as `\` can act as a path separator on Windows, and drive letters (e.g., `C:`) could be supplied. When passed to `os.path.join`, these could overwrite the base directory and write to arbitrary locations.
+**Learning:** Checking for Unix-style path traversals (`/`, `..`) is insufficient in cross-platform applications, particularly when using `os.path.join`, which handles absolute paths differently on Windows (by discarding previous components if a drive letter or absolute path is encountered).
+**Prevention:** Always explicitly validate and reject Windows path separators (`\`) and drive letters (`:`) in user-supplied paths, regardless of the operating system the server is currently running on.
