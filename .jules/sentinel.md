@@ -1,0 +1,5 @@
+
+## 2024-05-24 - [Path Traversal in Model Download]
+**Vulnerability:** The application was vulnerable to path traversal and arbitrary file access via user-supplied model download paths. The application checked for Unix-style absolute paths (e.g., `startswith('/')`) but failed to consistently check for Windows-style absolute paths (e.g., `startswith('\\')` and drive letters `C:`) and directory traversal sequences like `..` in all relevant functions (`get_model_dir`, `get_safe_snapshot_path`, `aria2_download_url`).
+**Learning:** Checking for Unix-style absolute paths (`startswith('/')`) is insufficient for cross-platform applications, as Windows-style absolute paths and drive letters can still be used to bypass path validation when using `os.path.join`. Explicitly checking for both `\`, `/`, `:`, and `..` is necessary to prevent path traversal vulnerabilities.
+**Prevention:** Consistently validate user-supplied file paths by explicitly checking for all possible directory traversal sequences and absolute path indicators, regardless of the host operating system.
