@@ -1,0 +1,4 @@
+## 2024-04-04 - Fix Windows path traversal via `os.path.join`
+**Vulnerability:** A path traversal vulnerability existed in `get_model_dir` where the checks for malicious user-supplied path `save_path` only looked for `..` and a leading forward slash `/`. Absolute paths such as `C:\etc\passwd` or trailing slash paths like `\path` via backslashes and colons were not handled, allowing path traversal on Windows because `os.path.join` uses the last absolute path.
+**Learning:** `os.path.join` natively supports Windows specific path elements, meaning standard unix-style directory separators (`/`) are insufficient for checking user-provided input. Path validations must handle Windows-specific vectors such as drive letters (`:`) and backslashes (`\`).
+**Prevention:** In cross-platform applications, always validate against backslash (`\`) and drive letters (`:`) in addition to `/` and `..` when sanitizing file paths, especially before using `os.path.join` with user input.
