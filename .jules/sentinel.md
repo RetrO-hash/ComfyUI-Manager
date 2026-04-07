@@ -1,0 +1,4 @@
+## 2024-05-24 - SSRF and Path Traversal in Download and Extract functions
+**Vulnerability:** User-supplied URLs to `requests.get` and `urllib.request.urlopen` lacked scheme validation, allowing `file://` SSRF payloads to extract local files. Additionally, path validations didn't check for Windows-specific directory traversal inputs like `\` and `:` in `get_model_dir`.
+**Learning:** Python's `urlparse` isn't used implicitly by requests/urllib. Also `os.path.join` has platform-dependent directory traversal issues. Unix style slash validation is insufficient for cross-platform applications.
+**Prevention:** Always parse untrusted URLs using `urllib.parse.urlparse` and validate schemes strictly (e.g. `['http', 'https']`) before passing to request libraries. Block explicit backslash and drive letters alongside forward slash traversal sequences on cross-platform systems.

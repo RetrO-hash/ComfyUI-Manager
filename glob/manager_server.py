@@ -340,7 +340,8 @@ def get_model_dir(data, show_log=False):
             return None
 
     if data['save_path'] != 'default':
-        if '..' in data['save_path'] or data['save_path'].startswith('/'):
+        # NOTE: Validate to prevent path traversal including Windows specific paths
+        if '..' in data['save_path'] or data['save_path'].startswith('/') or data['save_path'].startswith('\\') or ':' in data['save_path']:
             if show_log:
                 logging.info(f"[WARN] '{data['save_path']}' is not allowed path. So it will be saved into 'models/etc'.")
             base_model = os.path.join(models_base, "etc")
@@ -1076,10 +1077,17 @@ async def save_snapshot(request):
 
 
 def unzip_install(files):
+    from urllib.parse import urlparse
     temp_filename = 'manager-temp.zip'
     for url in files:
         if url.endswith("/"):
             url = url[:-1]
+
+        parsed_url = urlparse(url)
+        if parsed_url.scheme not in ['http', 'https']:
+            logging.error(f"Install(unzip) error: Invalid URL scheme '{parsed_url.scheme}' in {url}")
+            return False
+
         try:
             headers = {
                 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3'}
