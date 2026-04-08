@@ -1078,6 +1078,10 @@ async def save_snapshot(request):
 def unzip_install(files):
     temp_filename = 'manager-temp.zip'
     for url in files:
+        if not url.startswith(('http://', 'https://')):
+            print(f"Install(unzip) error: Invalid URL scheme: {url}", file=sys.stderr)
+            return False
+
         if url.endswith("/"):
             url = url[:-1]
         try:

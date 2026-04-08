@@ -1,0 +1,4 @@
+## 2024-04-08 - SSRF Prevention via Strict URL Scheme Validation
+**Vulnerability:** The application used `requests` and `urllib.request` to download user-supplied URLs without verifying the URL scheme, leaving it vulnerable to Server-Side Request Forgery (SSRF) and Local File Inclusion (LFI) via dangerous schemes like `file://` or `ftp://`.
+**Learning:** Python libraries like `urllib.request` implicitly support local file retrieval if the `file://` scheme is provided. Validating URLs solely based on format is insufficient; scheme restriction is required. Additionally, standard `logging.error()` in Python does not support the `file=sys.stderr` keyword argument; `print(..., file=sys.stderr)` must be used for explicit stderr routing.
+**Prevention:** Always enforce an allowlist of valid schemes (e.g., `http://`, `https://`) for user-supplied URLs prior to processing HTTP requests.
