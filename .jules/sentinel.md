@@ -1,0 +1,4 @@
+## 2024-06-25 - [SSRF via file:// Scheme in Download URLs]
+**Vulnerability:** Server-Side Request Forgery (SSRF) and Local File Read vulnerabilities existed in several download functions (`download_url`, `download_url_with_agent`, `unzip_install`, `copy_install`) where user-provided URLs were downloaded via `urllib.request` without restricting the protocol scheme, allowing `file:///etc/passwd` payloads.
+**Learning:** Python's `urllib` natively supports multiple URL schemes including `file://`. When trusting user input for download URLs, simply passing the URL string to the request library implicitly trusts the scheme. A secondary bug was also discovered where error handling crashed due to `logging.error(..., file=sys.stderr)`.
+**Prevention:** Always enforce strict allowlisting of URL schemes (e.g., `http` and `https`) using `urllib.parse.urlparse` before performing external requests with user-provided URLs.
