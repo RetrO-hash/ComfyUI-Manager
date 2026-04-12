@@ -1,0 +1,4 @@
+## 2024-05-18 - Fix SSRF Vulnerabilities in Download Functions
+**Vulnerability:** The application used `urllib.request` to download models and node extensions from user-supplied URLs without restricting the allowed protocol schemes. This allowed for Server-Side Request Forgery (SSRF) and Local File Inclusion (LFI) via alternative schemes like `file://`.
+**Learning:** Python standard library functions like `urllib.request.urlopen` support non-HTTP schemes by default. When handling arbitrary user-provided URLs for file downloads, failing to strictly validate the URL scheme (`http` / `https`) creates a high-risk vector for exposing local files.
+**Prevention:** Always parse user-supplied URLs using `urllib.parse.urlparse` and strictly enforce an explicit allowlist of safe schemes (e.g., `['http', 'https']`) before passing the URL to any download utility.
