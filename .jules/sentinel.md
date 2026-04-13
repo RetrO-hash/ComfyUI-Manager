@@ -1,0 +1,4 @@
+## 2024-05-18 - Fix SSRF and Path Traversal in ComfyUI-Manager Downloads
+**Vulnerability:** The application allowed file downloads from arbitrary URLs (SSRF) including `file://` schemes and allowed Windows-specific path traversal vectors (backslashes, drive letters) in model save paths.
+**Learning:** Python `urllib` and `requests` will happily execute `file://` schemes if not restricted, and `os.path.join` on Windows handles backslashes and drive letters differently than Unix paths, meaning simple `/` and `..` checks are insufficient for cross-platform security.
+**Prevention:** Always use strict allowlisting for URL schemes (e.g., `startswith(("http://", "https://"))`) on user-supplied URLs. For cross-platform path validation, check for both Unix (`/`) and Windows (`\`, `:`) specific characters in user input when constructing file paths.
