@@ -1,0 +1,4 @@
+## 2025-04-16 - Prevent SSRF via URL Scheme Validation
+**Vulnerability:** Download functions (`basic_download_url`, `download_url_with_agent`, `unzip_install`, `copy_install`) allowed downloading arbitrary local system files via the `file://` scheme, leading to potential SSRF/Local File Read risks. Additionally, error handling in these methods used `logging.error(..., file=sys.stderr)` which crashes standard Python logging.
+**Learning:** Functions accepting URLs to download MUST validate the URL scheme (only allowing `http` or `https`) prior to establishing the network request. Moreover, when migrating code from `print` to `logging.error`, keyword arguments like `file=` must be removed or handled correctly.
+**Prevention:** Always parse untrusted URLs using `urllib.parse.urlparse` and strictly enforce allowed schemes. Ensure `sys.stderr` writes use `print` and not `logging.error`.
