@@ -1,0 +1,4 @@
+## 2024-04-19 - SSRF in Download Endpoints
+**Vulnerability:** Server-Side Request Forgery (SSRF) and Local File Inclusion (LFI) via `urllib` and `requests` download functions (`unzip_install`, `copy_install`, `download_url_with_agent`, etc.) missing URL scheme validation.
+**Learning:** Python's `urllib` supports `file://` schemes by default, allowing attackers to exfiltrate or overwrite local server files when user-supplied URLs are fetched without validation. Additionally, `logging.error` crashes if passed a `file=sys.stderr` argument.
+**Prevention:** Always parse URLs and strictly validate schemes against an allowlist (e.g., `["http", "https"]`) before fetching. Use `print(..., file=sys.stderr)` for direct stderr output rather than `logging.error(..., file=sys.stderr)`. Ensure cleanup of temporary patch scripts.
