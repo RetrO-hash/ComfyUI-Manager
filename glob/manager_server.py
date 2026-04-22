@@ -1075,9 +1075,22 @@ async def save_snapshot(request):
         return web.Response(status=400)
 
 
+def is_safe_url(url: str) -> bool:
+    from urllib.parse import urlparse
+    try:
+        parsed = urlparse(url)
+        return parsed.scheme in ("http", "https")
+    except Exception:
+        return False
+
+
 def unzip_install(files):
     temp_filename = 'manager-temp.zip'
     for url in files:
+        if not is_safe_url(url):
+            import sys
+            print(f"Install(unzip) error: Unsafe URL scheme rejected: {url}", file=sys.stderr)
+            return False
         if url.endswith("/"):
             url = url[:-1]
         try:
@@ -1105,6 +1118,10 @@ def unzip_install(files):
 
 def copy_install(files, js_path_name=None):
     for url in files:
+        if not is_safe_url(url):
+            import sys
+            print(f"Install(copy) error: Unsafe URL scheme rejected: {url}", file=sys.stderr)
+            return False
         if url.endswith("/"):
             url = url[:-1]
         try:
