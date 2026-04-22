@@ -106,7 +106,19 @@ def aria2_download_url(model_url: str, model_dir: str, filename: str):
                 download.update()
 
 
+def is_safe_url(url: str) -> bool:
+    from urllib.parse import urlparse
+    try:
+        parsed = urlparse(url)
+        return parsed.scheme in ("http", "https")
+    except Exception:
+        return False
+
 def download_url_with_agent(url, save_path):
+    if not is_safe_url(url):
+        print(f"Download error: Unsafe URL scheme rejected: {url}", file=sys.stderr)
+        return False
+
     try:
         headers = {
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3'}
