@@ -1,0 +1,4 @@
+## 2024-05-24 - SSRF vulnerability in download utilities
+**Vulnerability:** The application fetches external URLs using `urllib.request` and `requests` in `glob/manager_server.py` (`unzip_install`, `copy_install`) and `glob/manager_downloader.py` (`basic_download_url`, `download_url`, `download_url_with_agent`) without validating the URL scheme, allowing an attacker to fetch arbitrary local files using `file://` schemes.
+**Learning:** Functions that accept user-provided URLs for fetching or downloading data must explicitly enforce allowed URL schemes (e.g., `http`, `https`). Standard libraries like `requests` and `urllib` can transparently handle internal schemes like `file://` if not restricted.
+**Prevention:** Always parse untrusted URLs using `urllib.parse.urlparse` and ensure the `.scheme` attribute matches an explicitly allowed list (e.g., `['http', 'https']`) before initiating network requests.

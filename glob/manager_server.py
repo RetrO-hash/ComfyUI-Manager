@@ -2,6 +2,7 @@ import traceback
 
 import folder_paths
 import locale
+from urllib.parse import urlparse
 import subprocess  # don't remove this
 import concurrent
 import nodes
@@ -1080,6 +1081,9 @@ def unzip_install(files):
     for url in files:
         if url.endswith("/"):
             url = url[:-1]
+        if urlparse(url).scheme not in ['http', 'https']:
+            print(f"Install(unzip) error: Invalid URL scheme for {url}", file=sys.stderr)
+            return False
         try:
             headers = {
                 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3'}
@@ -1107,6 +1111,9 @@ def copy_install(files, js_path_name=None):
     for url in files:
         if url.endswith("/"):
             url = url[:-1]
+        if urlparse(url).scheme not in ['http', 'https']:
+            print(f"Install(copy) error: Invalid URL scheme for {url}", file=sys.stderr)
+            return False
         try:
             filename = os.path.basename(url)
             if url.endswith(".py"):
