@@ -1,0 +1,4 @@
+## 2024-05-15 - SSRF via file:// scheme in extension installation
+**Vulnerability:** The `download_url_with_agent` in `glob/manager_downloader.py`, and `unzip_install` and `copy_install` functions in `glob/manager_server.py` lacked scheme validation when downloading user-provided URLs. This could allow Server-Side Request Forgery (SSRF) using schemes like `file://` to access internal files.
+**Learning:** Functions that download files via `urllib.request` or `requests` must strictly validate the URL scheme, especially when handling inputs that could originate from user requests or external configurations.
+**Prevention:** Implement strict URL scheme validation using `urllib.parse.urlparse` to ensure only permitted schemes (e.g., `http`, `https`) are allowed before initiating any download request.
