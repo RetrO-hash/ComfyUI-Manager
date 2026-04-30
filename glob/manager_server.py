@@ -23,6 +23,7 @@ import queue
 
 import manager_downloader
 import manager_migration
+from urllib.parse import urlparse
 
 
 logging.info(f"### Loading: ComfyUI-Manager ({core.version_str})")
@@ -1081,6 +1082,11 @@ def unzip_install(files):
         if url.endswith("/"):
             url = url[:-1]
         try:
+            parsed_url = urlparse(url)
+            if parsed_url.scheme not in ['http', 'https']:
+                print(f"Install(unzip) error: Invalid scheme '{parsed_url.scheme}'. Only 'http' and 'https' are allowed.", file=sys.stderr)
+                return False
+
             headers = {
                 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3'}
 
@@ -1096,7 +1102,7 @@ def unzip_install(files):
 
             os.remove(temp_filename)
         except Exception as e:
-            logging.error(f"Install(unzip) error: {url} / {e}", file=sys.stderr)
+            print(f"Install(unzip) error: {url} / {e}", file=sys.stderr)
             return False
 
     logging.info("Installation was successful.")
@@ -1108,6 +1114,11 @@ def copy_install(files, js_path_name=None):
         if url.endswith("/"):
             url = url[:-1]
         try:
+            parsed_url = urlparse(url)
+            if parsed_url.scheme not in ['http', 'https']:
+                print(f"Install(copy) error: Invalid scheme '{parsed_url.scheme}'. Only 'http' and 'https' are allowed.", file=sys.stderr)
+                return False
+
             filename = os.path.basename(url)
             if url.endswith(".py"):
                 download_url(url, core.get_default_custom_nodes_path(), filename)
@@ -1118,7 +1129,7 @@ def copy_install(files, js_path_name=None):
                 download_url(url, path, filename)
 
         except Exception as e:
-            logging.error(f"Install(copy) error: {url} / {e}", file=sys.stderr)
+            print(f"Install(copy) error: {url} / {e}", file=sys.stderr)
             return False
 
     logging.info("Installation was successful.")
