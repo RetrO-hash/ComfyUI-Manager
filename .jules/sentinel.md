@@ -1,0 +1,4 @@
+## 2024-05-24 - Server-Side Request Forgery (SSRF) in Model and Node Downloaders
+**Vulnerability:** The application fetches external resources (models, custom nodes) using user-supplied URLs via `urllib.request` and `requests` in `glob/manager_server.py` (`unzip_install`, `copy_install`) and `glob/manager_downloader.py` without validating the URL scheme. This could allow Server-Side Request Forgery (SSRF) attacks using schemes like `file://` to read local files or interact with internal network resources.
+**Learning:** Functions that download files from user-provided URLs must explicitly restrict the allowed schemes to `http` and `https` to prevent SSRF vulnerabilities.
+**Prevention:** Implement strict scheme validation using `urllib.parse.urlparse` on all user-supplied URLs before initiating requests, allowing only safe schemes (e.g., `['http', 'https']`).
