@@ -1,0 +1,4 @@
+## 2026-05-02 - [CRITICAL] Prevent SSRF and Logging Crashes
+**Vulnerability:** File/Extension downloads via `urllib.request` did not validate URL schemes, allowing Local File Inclusion (LFI)/SSRF via schemes like `file://`. Exception handling used `logging.error(..., file=sys.stderr)`, which crashes because `logging.error` does not accept a `file` kwarg in Python.
+**Learning:** Functions accepting user-provided URLs must strictly restrict the scheme to `http` or `https` prior to processing to prevent unauthorized file access. Logging mechanisms must be correctly used (`print(..., file=sys.stderr)` instead of `logging.error`) to ensure errors are actually caught and reported without crashing the server.
+**Prevention:** Always validate URL schemes via `urllib.parse.urlparse` prior to downloading. Review standard library function signatures (e.g., `logging.error`) before passing arguments that belong to built-in functions like `print`.

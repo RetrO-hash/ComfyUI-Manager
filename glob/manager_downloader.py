@@ -107,6 +107,11 @@ def aria2_download_url(model_url: str, model_dir: str, filename: str):
 
 
 def download_url_with_agent(url, save_path):
+    parsed_url = urlparse(url)
+    if parsed_url.scheme not in ['http', 'https']:
+        print(f"Download error: Invalid URL scheme - {url}", file=sys.stderr)
+        return False
+
     try:
         headers = {
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3'}
@@ -122,7 +127,7 @@ def download_url_with_agent(url, save_path):
             f.write(data)
 
     except Exception as e:
-        print(f"Download error: {url} / {e}", file=sys.stderr)
+        logging.error(f"Download error: {url} / {e}")
         return False
 
     print("Installation was successful.")
