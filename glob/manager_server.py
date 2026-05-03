@@ -24,6 +24,7 @@ import queue
 import manager_downloader
 import manager_migration
 
+from urllib.parse import urlparse
 
 logging.info(f"### Loading: ComfyUI-Manager ({core.version_str})")
 logging.info("[ComfyUI-Manager] network_mode: " + core.get_config()['network_mode'])
@@ -340,7 +341,7 @@ def get_model_dir(data, show_log=False):
             return None
 
     if data['save_path'] != 'default':
-        if '..' in data['save_path'] or data['save_path'].startswith('/'):
+        if '..' in data['save_path'] or data['save_path'].startswith('/') or data['save_path'].startswith('\\') or ':' in data['save_path']:
             if show_log:
                 logging.info(f"[WARN] '{data['save_path']}' is not allowed path. So it will be saved into 'models/etc'.")
             base_model = os.path.join(models_base, "etc")
@@ -1080,6 +1081,12 @@ def unzip_install(files):
     for url in files:
         if url.endswith("/"):
             url = url[:-1]
+
+        parsed = urlparse(url)
+        if parsed.scheme not in ("http", "https"):
+            print(f"Install(unzip) error: Invalid URL scheme '{parsed.scheme}' for {url}", file=sys.stderr)
+            return False
+
         try:
             headers = {
                 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3'}
