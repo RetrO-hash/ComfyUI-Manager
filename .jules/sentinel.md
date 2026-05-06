@@ -1,0 +1,4 @@
+## 2024-05-06 - Prevent SSRF via strict URL scheme validation
+**Vulnerability:** The ComfyUI-Manager application allowed downloading custom nodes and models from arbitrary user-provided URLs via internal fetch operations without validating the URL scheme, which opens up Server-Side Request Forgery (SSRF) vulnerabilities (e.g. using the `file://` scheme to access internal files).
+**Learning:** `urllib.request` natively supports arbitrary schemes. Simply receiving user input for downloads is a significant security risk, especially when it targets local servers or accesses unauthorized host protocols.
+**Prevention:** Always validate URL schemes explicitly by parsing the URL using `urllib.parse.urlparse` and enforcing that the `.scheme` attribute strictly matches allowed protocols (e.g., `http` or `https`) before making the request.
