@@ -62,12 +62,12 @@ def handle_stream(stream, prefix):
     for msg in stream:
         if prefix == '[!]' and ('it/s]' in msg or 's/it]' in msg) and ('%|' in msg or 'it [' in msg):
             if msg.startswith('100%'):
-                print('\r' + msg, end="", file=sys.stderr),
+                print('\r' + msg, end=""),
             else:
-                print('\r' + msg[:-1], end="", file=sys.stderr),
+                print('\r' + msg[:-1], end=""),
         else:
             if prefix == '[!]':
-                print(prefix, msg, end="", file=sys.stderr)
+                print(prefix, msg, end="")
             else:
                 print(prefix, msg, end="")
 
@@ -1076,10 +1076,17 @@ async def save_snapshot(request):
 
 
 def unzip_install(files):
+    from urllib.parse import urlparse
     temp_filename = 'manager-temp.zip'
     for url in files:
         if url.endswith("/"):
             url = url[:-1]
+
+        parsed_url = urlparse(url)
+        if parsed_url.scheme not in ('http', 'https'):
+            logging.error(f"Install(unzip) error: Invalid URL scheme '{parsed_url.scheme}'. Only http and https are allowed.")
+            return False
+
         try:
             headers = {
                 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3'}
@@ -1096,7 +1103,7 @@ def unzip_install(files):
 
             os.remove(temp_filename)
         except Exception as e:
-            logging.error(f"Install(unzip) error: {url} / {e}", file=sys.stderr)
+            logging.error(f"Install(unzip) error: {url} / {e}")
             return False
 
     logging.info("Installation was successful.")
@@ -1104,9 +1111,16 @@ def unzip_install(files):
 
 
 def copy_install(files, js_path_name=None):
+    from urllib.parse import urlparse
     for url in files:
         if url.endswith("/"):
             url = url[:-1]
+
+        parsed_url = urlparse(url)
+        if parsed_url.scheme not in ('http', 'https'):
+            logging.error(f"Install(copy) error: Invalid URL scheme '{parsed_url.scheme}'. Only http and https are allowed.")
+            return False
+
         try:
             filename = os.path.basename(url)
             if url.endswith(".py"):
@@ -1118,7 +1132,7 @@ def copy_install(files, js_path_name=None):
                 download_url(url, path, filename)
 
         except Exception as e:
-            logging.error(f"Install(copy) error: {url} / {e}", file=sys.stderr)
+            logging.error(f"Install(copy) error: {url} / {e}")
             return False
 
     logging.info("Installation was successful.")
@@ -1139,7 +1153,7 @@ def copy_uninstall(files, js_path_name='.'):
             elif os.path.exists(file_path + ".disabled"):
                 os.remove(file_path + ".disabled")
         except Exception as e:
-            logging.error(f"Uninstall(copy) error: {url} / {e}", file=sys.stderr)
+            logging.error(f"Uninstall(copy) error: {url} / {e}")
             return False
 
     logging.info("Uninstallation was successful.")
@@ -1170,7 +1184,7 @@ def copy_set_active(files, is_disable, js_path_name='.'):
             os.rename(current_name, new_name)
 
         except Exception as e:
-            logging.error(f"{action_name}(copy) error: {url} / {e}", file=sys.stderr)
+            logging.error(f"{action_name}(copy) error: {url} / {e}")
 
             return False
 
@@ -1440,7 +1454,7 @@ async def comfyui_versions(request):
         res, current, latest = core.get_comfyui_versions()
         return web.json_response({'versions': res, 'current': current}, status=200, content_type='application/json')
     except Exception as e:
-        logging.error(f"ComfyUI update fail: {e}", file=sys.stderr)
+        logging.error(f"ComfyUI update fail: {e}")
 
     return web.Response(status=400)
 
@@ -1453,7 +1467,7 @@ async def comfyui_switch_version(request):
 
         return web.Response(status=200)
     except Exception as e:
-        logging.error(f"ComfyUI update fail: {e}", file=sys.stderr)
+        logging.error(f"ComfyUI update fail: {e}")
 
     return web.Response(status=400)
 
