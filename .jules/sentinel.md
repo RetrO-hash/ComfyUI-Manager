@@ -1,0 +1,4 @@
+## 2024-05-27 - SSRF via Unrestricted Download Schemes
+**Vulnerability:** Multiple download functions (`unzip_install`, `copy_install`, `basic_download_url`, `download_url_with_agent`, `aria2_download_url`) accepted arbitrary URLs without scheme validation, allowing potential SSRF or local file inclusion via schemes like `file://`.
+**Learning:** Functions that accept URLs for downloading dependencies must explicitly whitelist supported protocol schemes (e.g., `http`, `https`). We also found that `logging.error()` was previously being incorrectly called with `file=sys.stderr`, leading to application crashes during error handling instead of graceful failure.
+**Prevention:** Implement strict URL scheme validation (e.g., `parsed_url.scheme in ('http', 'https')`) on all user-controlled URL inputs prior to initiating network requests. Remove unsupported arguments like `file=sys.stderr` from `logging.error()` to ensure secure, uninterrupted error logging.
