@@ -28,6 +28,11 @@ def basic_download_url(url, dest_folder: str, filename: str):
     using requests library.
     '''
     import requests
+    from urllib.parse import urlparse
+
+    scheme = urlparse(url).scheme
+    if scheme not in ('http', 'https'):
+        raise ValueError(f"Invalid URL scheme: {scheme}")
 
     # Ensure the destination folder exists
     if not os.path.exists(dest_folder):
@@ -48,6 +53,11 @@ def basic_download_url(url, dest_folder: str, filename: str):
 
 
 def download_url(model_url: str, model_dir: str, filename: str):
+    from urllib.parse import urlparse
+    scheme = urlparse(model_url).scheme
+    if scheme not in ('http', 'https'):
+        raise ValueError(f"Invalid URL scheme: {scheme}")
+
     if HF_ENDPOINT:
         model_url = model_url.replace('https://huggingface.co', HF_ENDPOINT)
         logging.info(f"model_url replaced by HF_ENDPOINT, new = {model_url}")
@@ -107,6 +117,12 @@ def aria2_download_url(model_url: str, model_dir: str, filename: str):
 
 
 def download_url_with_agent(url, save_path):
+    from urllib.parse import urlparse
+    scheme = urlparse(url).scheme
+    if scheme not in ('http', 'https'):
+        print(f"Download error: Invalid URL scheme: {scheme}", file=sys.stderr)
+        return False
+
     try:
         headers = {
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3'}

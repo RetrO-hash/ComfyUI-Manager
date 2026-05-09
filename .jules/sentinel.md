@@ -1,0 +1,4 @@
+## 2024-05-18 - SSRF Vulnerabilities in File Download Utilities
+**Vulnerability:** File download and repository mirroring utilities (e.g., unzip_install, download_url) allowed arbitrary URL schemes, exposing Server-Side Request Forgery risks.
+**Learning:** User-provided URLs must have their protocol schemes validated because python HTTP libraries handle schemes like file:// if unchecked, which could read sensitive local files.
+**Prevention:** Always parse and explicitly whitelist allowed protocols (e.g., http, https) before initiating any file fetch operation using urllib, requests, or other clients.
