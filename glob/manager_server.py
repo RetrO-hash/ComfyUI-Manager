@@ -1076,10 +1076,16 @@ async def save_snapshot(request):
 
 
 def unzip_install(files):
+    from urllib.parse import urlparse
     temp_filename = 'manager-temp.zip'
     for url in files:
         if url.endswith("/"):
             url = url[:-1]
+
+        if urlparse(url).scheme not in ['http', 'https']:
+            print(f"Install(unzip) error: Invalid URL scheme", file=sys.stderr)
+            return False
+
         try:
             headers = {
                 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3'}
@@ -1104,9 +1110,15 @@ def unzip_install(files):
 
 
 def copy_install(files, js_path_name=None):
+    from urllib.parse import urlparse
     for url in files:
         if url.endswith("/"):
             url = url[:-1]
+
+        if urlparse(url).scheme not in ['http', 'https']:
+            print(f"Install(copy) error: Invalid URL scheme", file=sys.stderr)
+            return False
+
         try:
             filename = os.path.basename(url)
             if url.endswith(".py"):
