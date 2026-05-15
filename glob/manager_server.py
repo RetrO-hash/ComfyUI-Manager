@@ -303,6 +303,7 @@ import aiohttp
 import json
 import zipfile
 import urllib.request
+from urllib.parse import urlparse
 
 
 def security_403_response():
@@ -1081,6 +1082,10 @@ def unzip_install(files):
         if url.endswith("/"):
             url = url[:-1]
         try:
+            parsed_url = urlparse(url)
+            if parsed_url.scheme not in ["http", "https"]:
+                raise Exception(f"Invalid URL scheme: {parsed_url.scheme}. Only http and https are allowed.")
+
             headers = {
                 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3'}
 
@@ -1108,6 +1113,10 @@ def copy_install(files, js_path_name=None):
         if url.endswith("/"):
             url = url[:-1]
         try:
+            parsed_url = urlparse(url)
+            if parsed_url.scheme not in ["http", "https"]:
+                raise Exception(f"Invalid URL scheme: {parsed_url.scheme}. Only http and https are allowed.")
+
             filename = os.path.basename(url)
             if url.endswith(".py"):
                 download_url(url, core.get_default_custom_nodes_path(), filename)
