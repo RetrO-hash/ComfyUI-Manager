@@ -1076,10 +1076,17 @@ async def save_snapshot(request):
 
 
 def unzip_install(files):
+    from urllib.parse import urlparse
     temp_filename = 'manager-temp.zip'
     for url in files:
         if url.endswith("/"):
             url = url[:-1]
+
+        parsed_url = urlparse(url)
+        if parsed_url.scheme not in ('http', 'https'):
+            logging.error(f"Invalid URL scheme: {parsed_url.scheme}")
+            return False
+
         try:
             headers = {
                 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3'}
@@ -1096,7 +1103,7 @@ def unzip_install(files):
 
             os.remove(temp_filename)
         except Exception as e:
-            logging.error(f"Install(unzip) error: {url} / {e}", file=sys.stderr)
+            logging.error(f"Install(unzip) error: {url} / {e}")
             return False
 
     logging.info("Installation was successful.")
@@ -1104,9 +1111,16 @@ def unzip_install(files):
 
 
 def copy_install(files, js_path_name=None):
+    from urllib.parse import urlparse
     for url in files:
         if url.endswith("/"):
             url = url[:-1]
+
+        parsed_url = urlparse(url)
+        if parsed_url.scheme not in ('http', 'https'):
+            logging.error(f"Invalid URL scheme: {parsed_url.scheme}")
+            return False
+
         try:
             filename = os.path.basename(url)
             if url.endswith(".py"):
@@ -1118,7 +1132,7 @@ def copy_install(files, js_path_name=None):
                 download_url(url, path, filename)
 
         except Exception as e:
-            logging.error(f"Install(copy) error: {url} / {e}", file=sys.stderr)
+            logging.error(f"Install(copy) error: {url} / {e}")
             return False
 
     logging.info("Installation was successful.")
