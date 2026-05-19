@@ -1,0 +1,4 @@
+## 2024-05-19 - SSRF Vulnerability via Unvalidated URL Schemes
+**Vulnerability:** Server-Side Request Forgery (SSRF) was possible because functions like `download_url_with_agent`, `basic_download_url`, `unzip_install`, and `copy_install` downloaded files from user-provided URLs without validating the URL scheme, allowing the use of schemes like `file://`.
+**Learning:** When using `urllib.request` or `requests` to fetch user-provided URLs, the underlying libraries will happily process internal schemes (like `file://`) unless explicitly blocked. This can expose sensitive local files or internal services to the user.
+**Prevention:** Always parse user-supplied URLs using `urllib.parse.urlparse` and validate that the `scheme` is explicitly `http` or `https` before attempting to download or request the resource.
