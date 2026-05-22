@@ -28,6 +28,11 @@ def basic_download_url(url, dest_folder: str, filename: str):
     using requests library.
     '''
     import requests
+    from urllib.parse import urlparse
+
+    parsed_url = urlparse(url)
+    if parsed_url.scheme not in ('http', 'https'):
+        raise Exception(f"Failed to download file: Only HTTP and HTTPS schemes are allowed for URL {url}")
 
     # Ensure the destination folder exists
     if not os.path.exists(dest_folder):
