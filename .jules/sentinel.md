@@ -1,0 +1,4 @@
+## 2024-06-01 - SSRF Vulnerability in File Downloader Endpoints
+**Vulnerability:** Server-Side Request Forgery (SSRF) allowed through unchecked URL schemes (e.g., `file://`, `ftp://`) in user-supplied URLs passed to download functions (`unzip_install`, `copy_install`, `download_url_with_agent`).
+**Learning:** Functions accepting URLs for download or installation require explicit validation of the URL scheme, even if intended for external resources, to prevent reading arbitrary local files or accessing internal network resources.
+**Prevention:** Always parse user-supplied URLs and strictly validate the scheme against an allowlist (e.g., `["http", "https"]`) before processing the request. Local imports of `urlparse` within the patched function should be used to prevent `NameError` in automated checks.
