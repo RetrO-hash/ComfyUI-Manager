@@ -27,7 +27,12 @@ def basic_download_url(url, dest_folder: str, filename: str):
     Download file from url to dest_folder with filename
     using requests library.
     '''
+    from urllib.parse import urlparse
     import requests
+
+    parsed_url = urlparse(url)
+    if parsed_url.scheme not in ['http', 'https']:
+        raise Exception(f"Invalid URL scheme: {parsed_url.scheme}. Only http and https are allowed.")
 
     # Ensure the destination folder exists
     if not os.path.exists(dest_folder):
@@ -48,6 +53,11 @@ def basic_download_url(url, dest_folder: str, filename: str):
 
 
 def download_url(model_url: str, model_dir: str, filename: str):
+    from urllib.parse import urlparse
+    parsed_url = urlparse(model_url)
+    if parsed_url.scheme not in ['http', 'https']:
+        raise Exception(f"Invalid URL scheme: {parsed_url.scheme}. Only http and https are allowed.")
+
     if HF_ENDPOINT:
         model_url = model_url.replace('https://huggingface.co', HF_ENDPOINT)
         logging.info(f"model_url replaced by HF_ENDPOINT, new = {model_url}")
@@ -107,6 +117,12 @@ def aria2_download_url(model_url: str, model_dir: str, filename: str):
 
 
 def download_url_with_agent(url, save_path):
+    from urllib.parse import urlparse
+    parsed_url = urlparse(url)
+    if parsed_url.scheme not in ['http', 'https']:
+        print(f"Download error: {url} / Invalid URL scheme: {parsed_url.scheme}. Only http and https are allowed.", file=sys.stderr)
+        return False
+
     try:
         headers = {
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3'}
