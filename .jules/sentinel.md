@@ -1,0 +1,4 @@
+## 2024-06-07 - [SSRF via File Downloader Methods]
+**Vulnerability:** Methods retrieving content from URLs (`unzip_install`, `copy_install` in `glob/manager_server.py` and `download_url_with_agent` in `glob/manager_downloader.py`) lacked scheme validation, exposing a Server-Side Request Forgery (SSRF) risk where protocols like `file://` could be abused.
+**Learning:** Functions accepting dynamic URLs for downloading or fetching data must implement strict scheme allowlists to prevent local file reads or access to non-HTTP services.
+**Prevention:** Always enforce HTTP/HTTPS scheme validation via `urllib.parse.urlparse` before processing external requests with `urllib.request` or `requests` when fetching content in ComfyUI-Manager.
