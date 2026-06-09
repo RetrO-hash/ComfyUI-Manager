@@ -1081,6 +1081,13 @@ def unzip_install(files):
         if url.endswith("/"):
             url = url[:-1]
         try:
+            # Prevent SSRF and local file read by validating URL scheme
+            from urllib.parse import urlparse
+            scheme = urlparse(url).scheme
+            if scheme not in ['http', 'https']:
+                logging.error(f"Install(unzip) error: Invalid URL scheme '{scheme}' for {url}")
+                return False
+
             headers = {
                 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3'}
 
@@ -1108,6 +1115,13 @@ def copy_install(files, js_path_name=None):
         if url.endswith("/"):
             url = url[:-1]
         try:
+            # Prevent SSRF and local file read by validating URL scheme
+            from urllib.parse import urlparse
+            scheme = urlparse(url).scheme
+            if scheme not in ['http', 'https']:
+                logging.error(f"Install(copy) error: Invalid URL scheme '{scheme}' for {url}")
+                return False
+
             filename = os.path.basename(url)
             if url.endswith(".py"):
                 download_url(url, core.get_default_custom_nodes_path(), filename)
