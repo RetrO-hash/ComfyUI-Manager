@@ -1,0 +1,4 @@
+## 2024-06-09 - Fix SSRF Vulnerabilities in File Download Utilities
+**Vulnerability:** Found Server-Side Request Forgery (SSRF) vulnerabilities in user-supplied URLs passed to `urllib.request.urlopen` and `requests.get` within `unzip_install`, `copy_install` (in `manager_server.py`) and `download_url`, `download_url_with_agent` (in `manager_downloader.py`).
+**Learning:** Functions that download files from user-supplied URLs must strictly validate the URL scheme to prevent malicious schemes (e.g., `file://`) from accessing internal files.
+**Prevention:** Implement strict scheme validation using `urllib.parse.urlparse` to only allow `http` and `https` schemes before attempting to fetch URLs.
