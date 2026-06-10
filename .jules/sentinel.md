@@ -1,0 +1,4 @@
+## 2024-06-10 - Server-Side Request Forgery (SSRF) risk in download functions
+**Vulnerability:** Several file download functions (`download_url`, `download_url_with_agent`, and `unzip_install`) did not validate URL schemes properly, which allowed an SSRF vulnerability where a local file could be accessed or internal network requests could be made using schemes like `file://`.
+**Learning:** In the ComfyUI-Manager extension backend, `urllib.request` and `requests` follow local and external URLs blindly. Missing strict URL scheme validation could lead to significant SSRF vulnerability or reading local server files. Using `urllib.parse.urlparse` allows us to extract the scheme and accurately match strings like `http` and `https`.
+**Prevention:** Always restrict URL schemes supplied to HTTP client requests and explicitly enforce valid `http` or `https` schemes (e.g., `urlparse(url).scheme in ['http', 'https']`).
