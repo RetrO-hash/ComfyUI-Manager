@@ -1081,6 +1081,12 @@ def unzip_install(files):
         if url.endswith("/"):
             url = url[:-1]
         try:
+            from urllib.parse import urlparse
+            parsed_url = urlparse(url)
+            if parsed_url.scheme not in ['http', 'https']:
+                print(f"Install(unzip) error: Invalid URL scheme: {parsed_url.scheme}. Only http and https are allowed.", file=sys.stderr)
+                return False
+
             headers = {
                 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3'}
 
