@@ -1,0 +1,4 @@
+## 2024-05-24 - SSRF vulnerability in Download Handlers
+**Vulnerability:** Server-Side Request Forgery (SSRF) was present in model, node, and extension download functions (`unzip_install`, `copy_install` in `glob/manager_server.py`, and `basic_download_url`, `download_url`, `download_url_with_agent` in `glob/manager_downloader.py`).
+**Learning:** These functions used user-supplied URLs without any scheme validation, blindly passing them to `requests.get` or `urllib.request.urlopen`. This could allow attackers to use malicious schemes like `file://` to read internal server files or interact with internal network services.
+**Prevention:** Always parse user-supplied URLs (e.g., using `urllib.parse.urlparse`) and enforce a strict scheme allowlist (e.g., `['http', 'https']`) before initiating network requests, especially in automated download functionality.
