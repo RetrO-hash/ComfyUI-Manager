@@ -1,0 +1,4 @@
+## 2024-06-14 - Fix SSRF and DoS vulnerabilities in ComfyUI-Manager downloads
+**Vulnerability:** The application was susceptible to Server-Side Request Forgery (SSRF) via `file://` URLs in `manager_downloader.py` and `manager_server.py`, allowing unauthorized local file access. Additionally, calls to `logging.error` with the `file=sys.stderr` keyword argument caused `TypeError` crashes, leading to potential Denial of Service (DoS).
+**Learning:** URL parameters provided by users or external sources must be strictly validated for permitted schemes. `logging.error` does not accept a `file` keyword argument; using it within exception handlers can unintentionally crash the application.
+**Prevention:** Always validate URL schemes (e.g., allow only `http` and `https`) before making network requests using `urllib` or `requests`. Remove `file=` arguments from `logging` calls and rely on proper logger configuration instead.
