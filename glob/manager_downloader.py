@@ -108,6 +108,12 @@ def aria2_download_url(model_url: str, model_dir: str, filename: str):
 
 def download_url_with_agent(url, save_path):
     try:
+        from urllib.parse import urlparse
+        parsed = urlparse(url)
+        if parsed.scheme not in ['http', 'https']:
+            print(f"Download error: {url} / Invalid URL scheme: {parsed.scheme}. Only http and https are allowed.", file=sys.stderr)
+            return False
+
         headers = {
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3'}
 
