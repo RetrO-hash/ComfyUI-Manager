@@ -1,0 +1,4 @@
+## 2024-06-23 - SSRF Vulnerability via urllib.request.urlopen
+**Vulnerability:** The `download_url_with_agent` and `unzip_install` functions use `urllib.request.urlopen` to fetch user-supplied URLs without strictly validating the URL scheme. `urllib` natively supports `file://` schemas, leading to an SSRF vulnerability where an attacker can supply a `file://` URL to potentially read sensitive local files.
+**Learning:** Python's `requests` package blocks `file://` schemes natively, but `urllib.request` does not. When using `urllib.request` for URL fetching, explicit and strict scheme validation (e.g., verifying scheme is `http` or `https` via `urlparse`) is required.
+**Prevention:** Always validate URL schemes explicitly with `urllib.parse.urlparse` before processing or fetching them with `urllib.request`, ensuring that only `http` and `https` schemes are allowed.
