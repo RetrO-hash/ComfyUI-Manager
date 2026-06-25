@@ -1,0 +1,4 @@
+## 2024-05-18 - SSRF via urllib.request.urlopen
+**Vulnerability:** Server-Side Request Forgery (SSRF) and Local File Read in download functions (`download_url_with_agent` in `manager_downloader.py`, `unzip_install` in `manager_server.py`) using `urllib.request.urlopen` with user-supplied URLs without scheme validation.
+**Learning:** `urllib.request.urlopen` natively supports the `file://` scheme, allowing arbitrary local file reading if malicious URLs are provided. Unlike `requests.get`, which blocks `file://` by default, `urlopen` requires explicit URL scheme validation. Additionally, `logging.error(..., file=sys.stderr)` raises a TypeError which can act as a DoS when triggered inside an exception handler.
+**Prevention:** Always validate URL schemes (e.g., using `urllib.parse.urlparse` and restricting to `http` or `https`) before passing them to `urllib.request.urlopen`. Use standard `logging.error` without the `file` keyword argument.
