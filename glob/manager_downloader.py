@@ -107,6 +107,15 @@ def aria2_download_url(model_url: str, model_dir: str, filename: str):
 
 
 def download_url_with_agent(url, save_path):
+    from urllib.parse import urlparse
+
+    # Security: Prevent SSRF by explicitly allowing only http/https schemes.
+    parsed = urlparse(url)
+    if parsed.scheme not in ['http', 'https']:
+        import sys
+        print(f"Download error: Invalid URL scheme '{parsed.scheme}'. Only http and https are allowed.", file=sys.stderr)
+        return False
+
     try:
         headers = {
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3'}
