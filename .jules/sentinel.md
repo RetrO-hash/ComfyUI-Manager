@@ -1,0 +1,4 @@
+## 2024-07-03 - SSRF Vulnerability in urllib.request
+**Vulnerability:** Server-Side Request Forgery (SSRF) risk found due to using `urllib.request.urlopen()` and `urllib.request.Request()` without strict URL scheme validation (e.g. `file://` bypass). This allows malicious users to read internal server files.
+**Learning:** `requests.get()` natively blocks `file://` schemes, but `urllib.request.urlopen()` does not. Relying purely on user input without strict scheme validation when using the standard library `urllib` leads to SSRF vulnerabilities.
+**Prevention:** Always use strict scheme validation (`scheme in ['http', 'https']`) via `urllib.parse.urlparse` before passing user-supplied URLs to `urllib.request`. Avoid using `urllib` where `requests` (which is safer by default) could be used instead.
