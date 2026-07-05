@@ -1076,10 +1076,19 @@ async def save_snapshot(request):
 
 
 def unzip_install(files):
+    import sys
+    from urllib.parse import urlparse
     temp_filename = 'manager-temp.zip'
     for url in files:
         if url.endswith("/"):
             url = url[:-1]
+
+        # Security: Strict scheme validation to prevent SSRF and local file read
+        parsed = urlparse(url)
+        if parsed.scheme not in ['http', 'https']:
+            print(f"Install(unzip) error: Invalid URL scheme '{parsed.scheme}'. Only http and https are allowed.", file=sys.stderr)
+            return False
+
         try:
             headers = {
                 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3'}
