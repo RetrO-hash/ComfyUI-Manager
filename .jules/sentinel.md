@@ -1,0 +1,4 @@
+## 2024-07-25 - [Fix SSRF vulnerability in url downloads]
+**Vulnerability:** The application was vulnerable to Server-Side Request Forgery (SSRF) and local file read via `urllib.request.urlopen` due to insufficient validation of the URL scheme. `file://` schemes were allowed, enabling unauthorized read access to the server filesystem.
+**Learning:** Unlike `requests.get`, `urllib.request.urlopen` inherently supports multiple schemes, including `file://`. When handling user-supplied URLs with `urllib`, explicit scheme validation is strictly required. Normalizing URLs and verifying that the scheme is explicitly 'http' or 'https' is a critical defense mechanism.
+**Prevention:** Always validate and restrict the permitted URL schemes before executing a request using `urllib.request.urlopen`. Ensure `urllib.parse.urlparse` is used to normalize and reliably extract the scheme component.
